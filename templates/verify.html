@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}אימות קוד{% endblock %}
+{% block wrapclass %}auth-wrap{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="eyebrow">VERIFY CODE</div>
+  <h1>הזנת קוד איפוס</h1>
+  <p class="sub">הדביקו את הקוד שהתקבל במייל</p>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="field"><label>קוד איפוס</label><input name="token" class="mono" required></div>
+    <button class="btn" type="submit">אימות</button>
+  </form>
+  <p class="muted-link"><a href="{{ url_for('forgot.forgot') }}">שליחת קוד חדש</a></p>
+</div>
+{% endblock %}

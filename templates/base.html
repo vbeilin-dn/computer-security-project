@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Comunication_LTD{% endblock %} · Comunication_LTD</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>Comunication_LTD<br><small>INFORMATION SYSTEM</small></div>
+    </div>
+    <nav class="nav">
+      {% if session.user_id %}
+        <a href="{{ url_for('system.system') }}" class="{{ 'active' if active=='system' }}">מערכת</a>
+        <a href="{{ url_for('change_password.change_password') }}" class="{{ 'active' if active=='change' }}">שינוי סיסמה</a>
+        <span class="who">{{ session.username }}@</span>
+        <a href="{{ url_for('login.logout') }}">יציאה</a>
+      {% else %}
+        <a href="{{ url_for('login.login') }}" class="{{ 'active' if active=='login' }}">כניסה</a>
+        <a href="{{ url_for('register.register') }}" class="{{ 'active' if active=='register' }}">הרשמה</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="wrap {% block wrapclass %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

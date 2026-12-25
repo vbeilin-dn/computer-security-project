@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}שכחתי סיסמה{% endblock %}
+{% block wrapclass %}auth-wrap{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="eyebrow">PASSWORD RESET</div>
+  <h1>שחזור סיסמה</h1>
+  <p class="sub">נשלח קוד איפוס חד-פעמי למייל הרשום</p>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="field"><label>שם משתמש או מייל</label><input name="identifier" required></div>
+    <button class="btn" type="submit">שליחת קוד</button>
+  </form>
+  <p class="muted-link"><a href="{{ url_for('login.login') }}">חזרה לכניסה</a></p>
+</div>
+{% endblock %}

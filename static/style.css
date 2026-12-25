@@ -1,0 +1,162 @@
+/* Comunication_LTD - מערכת מידע פנימית
+   עיצוב: לוח בקרה כהה בהשראת מרכז ניטור רשת (NOC).
+   רקע לילה, מבטא ציאן-חשמלי כמו קו סיב, טיפוגרפיה חדה. */
+
+:root {
+  --bg:        #0b1120;
+  --panel:     #141c2f;
+  --panel-2:   #1b2540;
+  --line:      #24314f;
+  --ink:       #e8eefc;
+  --ink-dim:   #8a9ac0;
+  --accent:    #19d3e6;   /* ציאן - קו הסיב */
+  --accent-2:  #3b82f6;
+  --good:      #34d399;
+  --bad:       #fb6a6a;
+  --warn:      #f5b94a;
+  --radius:    10px;
+  --mono: "SF Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --sans: "Segoe UI", "Assistant", "Heebo", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  direction: rtl;
+  line-height: 1.6;
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(25,211,230,.07), transparent),
+    radial-gradient(700px 400px at 0% 110%, rgba(59,130,246,.06), transparent);
+  min-height: 100vh;
+}
+
+a { color: var(--accent); }
+
+/* ---------- סרגל עליון ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 26px;
+  background: rgba(10,16,30,.85);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .3px; }
+.brand .dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(25,211,230,.18), 0 0 14px var(--accent);
+}
+.brand small { color: var(--ink-dim); font-weight: 400; font-size: 12px; letter-spacing: 1px; }
+.nav { display: flex; gap: 18px; align-items: center; font-size: 14px; }
+.nav a { color: var(--ink-dim); text-decoration: none; }
+.nav a:hover, .nav a.active { color: var(--ink); }
+.nav .who { color: var(--accent); font-family: var(--mono); font-size: 13px; }
+
+/* ---------- פריסה ---------- */
+.wrap { max-width: 1040px; margin: 0 auto; padding: 38px 22px 60px; }
+.auth-wrap { max-width: 440px; }
+
+.panel {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.02), transparent),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 30px 30px 34px;
+}
+.panel + .panel { margin-top: 22px; }
+
+h1 { font-size: 23px; margin: 0 0 4px; letter-spacing: .2px; }
+h2 { font-size: 17px; margin: 0 0 16px; color: var(--ink); }
+.sub { color: var(--ink-dim); font-size: 13.5px; margin: 0 0 24px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 11px; color: var(--accent);
+  letter-spacing: 2px; margin-bottom: 10px;
+}
+
+/* ---------- טפסים ---------- */
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; color: var(--ink-dim); margin-bottom: 7px; }
+.field input, .field select {
+  width: 100%; padding: 11px 13px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink); font-size: 14.5px; font-family: inherit;
+}
+.field input:focus, .field select:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(25,211,230,.14);
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 12px 16px;
+  background: linear-gradient(180deg, var(--accent), #10b4c6);
+  color: #042027; border: none; border-radius: 8px;
+  font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer;
+  margin-top: 6px;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn.ghost {
+  background: transparent; color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+/* ---------- הודעות ---------- */
+.flash { padding: 11px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 14px; border: 1px solid; }
+.flash.error   { background: rgba(251,106,106,.08); border-color: rgba(251,106,106,.4); color: #ffc9c9; }
+.flash.success { background: rgba(52,211,153,.08); border-color: rgba(52,211,153,.4); color: #baf5db; }
+.flash.info    { background: rgba(59,130,246,.08); border-color: rgba(59,130,246,.4); color: #c9ddff; }
+
+.errors { list-style: none; padding: 0; margin: 0 0 14px; }
+.errors li {
+  font-size: 13.5px; color: #ffc9c9; padding: 7px 12px; margin-bottom: 6px;
+  background: rgba(251,106,106,.07); border-right: 3px solid var(--bad); border-radius: 4px;
+}
+
+.hint { font-size: 12.5px; color: var(--ink-dim); margin-top: 7px; }
+.muted-link { display:block; text-align:center; margin-top: 18px; font-size: 13.5px; }
+.muted-link a { color: var(--ink-dim); }
+.muted-link a:hover { color: var(--accent); }
+
+/* ---------- טבלה ---------- */
+.table-head { display:flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: right; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-dim); font-weight: 600; font-size: 12.5px; letter-spacing: .5px; }
+tbody tr:hover { background: var(--panel-2); }
+.tag {
+  display:inline-block; font-size: 12px; padding: 2px 9px; border-radius: 20px;
+  background: rgba(25,211,230,.1); color: var(--accent); border: 1px solid rgba(25,211,230,.25);
+}
+
+/* ---------- אינדיקטור מדיניות ---------- */
+.policy-box {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 20px; font-size: 13px;
+}
+.policy-box .ttl { color: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; margin-bottom: 8px; }
+.policy-box ul { margin: 0; padding-inline-start: 18px; color: var(--ink-dim); }
+
+.stat-row { display:flex; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.stat {
+  flex:1; min-width: 150px; background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px;
+}
+.stat .n { font-size: 26px; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+.stat .l { font-size: 12.5px; color: var(--ink-dim); margin-top: 2px; }
+
+code, .mono { font-family: var(--mono); }
+
+@media (max-width: 560px) {
+  .row2 { grid-template-columns: 1fr; }
+  .nav { gap: 12px; font-size: 13px; }
+  .wrap { padding: 24px 14px 40px; }
+}

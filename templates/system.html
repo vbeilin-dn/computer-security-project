@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}מערכת{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="eyebrow">CUSTOMER MANAGEMENT</div>
+  <h1>הוספת לקוח חדש</h1>
+  <p class="sub">רישום לקוח למאגר Comunication_LTD</p>
+
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="row2">
+      <div class="field"><label>שם פרטי</label><input name="first_name" required></div>
+      <div class="field"><label>שם משפחה</label><input name="last_name" required></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>מייל</label><input name="email" type="email" required></div>
+      <div class="field"><label>טלפון</label><input name="phone" required placeholder="0521234567"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>חבילת גלישה</label>
+        <select name="package_id" required>
+          <option value="">בחר חבילה</option>
+          {% for p in packages %}<option value="{{ p.id }}">{{ p.name }} · {{ p.speed_mbps }}Mbps</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>סקטור</label>
+        <select name="sector_id" required>
+          <option value="">בחר סקטור</option>
+          {% for s in sectors %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn" type="submit">הוספת לקוח</button>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-head">
+    <h2>לקוחות אחרונים</h2>
+    <span class="tag">{{ customers|length }} רשומות</span>
+  </div>
+  {% if customers %}
+  <table>
+    <thead><tr><th>שם</th><th>מייל</th><th>טלפון</th><th>חבילה</th><th>סקטור</th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        {# autoescape של Jinja פעיל - שם עם <script> יוצג כטקסט ולא יורץ #}
+        <td>{{ c.first_name }} {{ c.last_name }}</td>
+        <td class="mono">{{ c.email }}</td>
+        <td class="mono">{{ c.phone }}</td>
+        <td>{{ c.package }}</td>
+        <td>{{ c.sector }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="sub">אין עדיין לקוחות. הוסיפו את הראשון למעלה.</p>
+  {% endif %}
+</div>
+{% endblock %}

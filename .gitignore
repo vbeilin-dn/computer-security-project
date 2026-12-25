@@ -1,0 +1,28 @@
+# סודות - לא מעלים לגיט בשום מקרה!
+.env
+*.env
+!.env.example
+
+# סביבה וירטואלית
+venv/
+.venv/
+env/
+
+# פייתון
+__pycache__/
+*.pyc
+*.pyo
+instance/
+
+# לוגים וגיבויים מקומיים של המסד
+*.log
+logs/
+*.sql.bak
+dump*.sql
+*.dump
+
+# IDE / מערכת הפעלה
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
