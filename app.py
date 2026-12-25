@@ -1,6 +1,6 @@
 """
 Comunication_LTD - נקודת הכניסה לאפליקציה.
-גרסה מאובטחת.
+גרסה פגיעה - לצורכי הדגמה בלבד!
 """
 import logging
 from datetime import timedelta

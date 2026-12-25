@@ -1,69 +1,26 @@
-# Comunication_LTD — פרויקט סיום סייבר
+# Comunication_LTD — גרסה פגיעה (להדגמה בלבד)
 
-מערכת מידע מבוססת ווב לחברת תקשורת דמיונית, בפייתון (Flask) ו-MySQL.
-הפרויקט מוגש בשתי גרסאות (branches):
+> ⚠️ **אזהרה:** גרסה זו מכילה פרצות אבטחה **בכוונה**, לצורך הדגמת ההתקפות בחלק ב׳.
+> אין להריץ אותה על שרת אמיתי או לחשוף אותה לרשת.
 
-- **`main`** — הגרסה **המאובטחת**. כל הפרצות של חלק ב׳ מתוקנות בה.
-- **`vulnerable`** — הגרסה ה**פגיעה**, להדגמת ההתקפות (SQLi + Stored XSS).
+מבנה ההתקנה זהה לגרסה המאובטחת (אותו `schema.sql`, אותה קונפיגורציה, אותם משתמשי דמו).
 
-> ⚠️ אין להריץ את branch `vulnerable` על שרת אמיתי או לחשוף אותו לרשת.
-
-## דרישות
-- Python 3.10+
-- שרת MySQL (גרסה 5.7 ומעלה, או 8.0)
-
-## התקנה
-
-```bash
-# 1. סביבה וירטואלית
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# 2. מסד הנתונים (סכמה + נתוני דוגמה)
-mysql -u root -p < schema.sql
-
-# 3. משתמש למסד (פעם אחת)
-mysql -u root -p -e "CREATE USER 'comm_app'@'localhost' IDENTIFIED BY 'בחרו-סיסמה'; \
-  GRANT ALL ON comunication_ltd.* TO 'comm_app'@'localhost'; FLUSH PRIVILEGES;"
-
-# 4. קובץ סביבה (סודות — לא עולה לגיט)
-cp .env.example .env
-python -c "import secrets; print(secrets.token_hex(32))"   # מעתיקים ל-SECRET_KEY
-
-# 5. הרצה
-python app.py          # http://localhost:5000
-```
+## התקנה — ראו README של הגרסה המאובטחת
+ההבדל היחיד: הקוד במסכי ההרשמה, ההתחברות והמערכת פגיע.
 
 ## משתמשי דמו
-| שם משתמש | סיסמה |
-|----------|-------|
-| admin | `Netw0rk#Safe2026` |
-| demo  | `Comm#Ltd2026x` |
+| שם משתמש | סיסמה             |
+|----------|-------------------|
+| admin    | `Netw0rk#Safe2026` |
+| demo     | `Comm#Ltd2026x`    |
 
-הסיסמאות נשמרות כ-HMAC-SHA256 + salt בלבד.
+## דף ההתקפות לדמו
 
-## מעבר בין הגרסאות
-```bash
-git checkout main         # מאובטח
-git checkout vulnerable   # פגיע
-```
+| # | מסך | פרצה | איפה מזינים | payload |
+|---|-----|------|-------------|---------|
+| 1 | הרשמה | SQL Injection | שדה שם משתמש | `' OR '1'='1` → המערכת טוענת שכל שם תפוס |
+| 2 | התחברות | SQLi — עקיפת התחברות | שדה שם משתמש | `admin' -- ` (עם רווח בסוף) → נכנסים בלי סיסמה |
+| 3 | מערכת | SQLi — UNION | שדה שם פרטי | `' UNION SELECT username, password_hash, salt FROM users -- ` → מציג את המשתמשים וה-hash שלהם |
+| 4 | מערכת | Stored XSS | שדה שם פרטי | `<script>alert('XSS')</script>` → נשמר ורץ אצל כל מי שפותח את רשימת הלקוחות |
 
-## קובץ הקונפיגורציה `password_policy.json`
-מנהל המערכת עורך את הקובץ, והשינוי נכנס לתוקף בבקשה הבאה בלי להפעיל מחדש.
-השדות: אורך מינימלי, סוגי תווים נדרשים, היסטוריה, קובץ מילון, מספר ניסיונות התחברות, משך נעילה ותוקף טוקן איפוס.
-קובץ פגום לא מפיל את המערכת — היא ממשיכה עם ההגדרות התקינות האחרונות.
-
-## מבנה
-```
-app.py            נקודת כניסה
-config.py         טעינת הגדרות מ-.env
-db.py             חיבור למסד
-policy_config.py  טעינה חמה של קובץ המדיניות
-password_utils.py HMAC + salt + ולידציית סיסמה
-security.py       CSRF, login_required, כותרות אבטחה
-mailer.py         שליחת מייל + גיבוי לקונסול
-routes/           מסך לכל סעיף
-templates/ static/ תצוגה ועיצוב
-schema.sql        טבלאות, Stored Procedure, נתוני דוגמה
-```
+בכל אחת מההתקפות: הריצו אותה כאן, ואז הראו שאותו payload **נכשל** בגרסה המאובטחת.
