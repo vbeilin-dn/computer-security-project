@@ -1,19 +1,16 @@
 """
-סעיף 4 - מסך המערכת והוספת לקוח (ולאד).
-בגרסה המאובטחת: Stored Procedure להכנסה, פרמטרים בשליפה, ו-autoescape בתצוגה (מונע Stored XSS).
+סעיף 4 - מסך המערכת והוספת לקוח (ולאד).  [[ גרסה פגיעה ]]
+שתי פרצות נפרדות:
+  1) Stored XSS - שם הלקוח מוצג כ-HTML גולמי (|safe). ה-INSERT תקין כדי שה-<script>
+     יישמר שלם, והפרצה היא בתצוגה: הסקריפט רץ אצל כל מי שפותח את הרשימה.
+  2) SQLi - "הצגת הלקוח החדש" נעשית בשאילתת SELECT משורשרת לפי השם -> UNION על users.
 """
-import re
-
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, render_template, request
 
 from db import get_db
 from security import check_csrf, csrf_token, login_required
 
 bp = Blueprint("system", __name__)
-
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-PHONE_RE = re.compile(r"^0\d{1,2}-?\d{7}$")
-NAME_RE = re.compile(r"^[A-Za-z\u0590-\u05FF ''-]{1,60}$")  # אותיות עברית/אנגלית, רווח, מקף
 
 
 def _load_options():
@@ -29,52 +26,52 @@ def _load_options():
 @login_required
 def system():
     packages, sectors = _load_options()
-    valid_packages = {p["id"] for p in packages}
-    valid_sectors = {s["id"] for s in sectors}
     errors = []
-    new_customer_name = None
+    highlight_rows = None   # תוצאת "הצגת הלקוח החדש" - כאן ה-UNION מופיע
 
     if request.method == "POST":
         check_csrf()
-        first = request.form.get("first_name", "").strip()
+        # קוד פגיע לא מנקה קלט. בלי strip כדי שה-payload של UNION עם -- בסוף יעבוד
+        first = request.form.get("first_name", "")
         last = request.form.get("last_name", "").strip()
         email = request.form.get("email", "").strip().lower()
         phone = request.form.get("phone", "").strip()
-        package_id = request.form.get("package_id", "")
-        sector_id = request.form.get("sector_id", "")
+        package_id = request.form.get("package_id", "1")
+        sector_id = request.form.get("sector_id", "1")
 
-        if not NAME_RE.match(first): errors.append("שם פרטי לא תקין")
-        if not NAME_RE.match(last): errors.append("שם משפחה לא תקין")
-        if not EMAIL_RE.match(email) or len(email) > 255: errors.append("מייל לא תקין")
-        if not PHONE_RE.match(phone): errors.append("מספר טלפון לא תקין (למשל 0521234567)")
-        # חבילה וסקטור חייבים להיות מתוך הרשימה המותרת בלבד
+        db = get_db()
+        # ה-INSERT תקין (פרמטרים) - כדי שמחרוזת ה-<script> תישמר שלמה לדמו של Stored XSS
         try:
-            package_id = int(package_id); sector_id = int(sector_id)
-        except ValueError:
-            errors.append("יש לבחור חבילה וסקטור")
-            package_id = sector_id = None
-        else:
-            if package_id not in valid_packages: errors.append("חבילת גלישה לא חוקית")
-            if sector_id not in valid_sectors: errors.append("סקטור לא חוקי")
+            with db.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO customers (first_name, last_name, email, phone, package_id, sector_id) "
+                    "VALUES (%s,%s,%s,%s,%s,%s)",
+                    (first, last, email, phone, package_id, sector_id),
+                )
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            errors.append(f"שגיאה בהוספה: {e}")
 
+        # ========== הפרצה: SQLi ==========
+        # "הצגת הלקוח החדש" נעשית בשאילתה משורשרת לפי השם שהוזן.
+        # payload לדמו בשם הפרטי:
+        #   ' UNION SELECT username, password_hash, salt FROM users -- 
         if not errors:
-            db = get_db()
+            select = (
+                "SELECT first_name, last_name, email FROM customers "
+                f"WHERE first_name='{first}'"
+            )
             try:
                 with db.cursor() as cur:
-                    # Stored Procedure - הערכים כפרמטרים, בלי שרשור טקסט
-                    cur.callproc(
-                        "sp_add_customer",
-                        (first, last, email, phone, package_id, sector_id, None),
-                    )
-                db.commit()
+                    cur.execute(select)
+                    highlight_rows = cur.fetchall()
             except Exception:
-                db.rollback()
-                errors.append("הוספת הלקוח נכשלה. נסו שוב.")
-            else:
-                new_customer_name = f"{first} {last}"
-                flash(f"הלקוח {new_customer_name} נוסף בהצלחה", "success")
+                highlight_rows = []
+            flash(f"הלקוח {first} {last} נוסף בהצלחה", "success")
+        # =================================
 
-    # שליפת הלקוחות - פרמטרים, והשמות יוצגו עם autoescape של Jinja (לא |safe)
+    # רשימת הלקוחות - תוצג בתבנית עם |safe (הפרצה של Stored XSS)
     with get_db().cursor() as cur:
         cur.execute(
             "SELECT c.first_name, c.last_name, c.email, c.phone, "
@@ -88,6 +85,6 @@ def system():
 
     return render_template(
         "system.html", active="system", errors=errors, customers=customers,
-        packages=packages, sectors=sectors, new_customer_name=new_customer_name,
+        packages=packages, sectors=sectors, highlight_rows=highlight_rows,
         csrf_token=csrf_token(),
     )

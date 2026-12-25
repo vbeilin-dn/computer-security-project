@@ -15,19 +15,17 @@
       <div class="field"><label>שם משפחה</label><input name="last_name" required></div>
     </div>
     <div class="row2">
-      <div class="field"><label>מייל</label><input name="email" type="email" required></div>
+      <div class="field"><label>מייל</label><input name="email" required></div>
       <div class="field"><label>טלפון</label><input name="phone" required placeholder="0521234567"></div>
     </div>
     <div class="row2">
       <div class="field"><label>חבילת גלישה</label>
         <select name="package_id" required>
-          <option value="">בחר חבילה</option>
           {% for p in packages %}<option value="{{ p.id }}">{{ p.name }} · {{ p.speed_mbps }}Mbps</option>{% endfor %}
         </select>
       </div>
       <div class="field"><label>סקטור</label>
         <select name="sector_id" required>
-          <option value="">בחר סקטור</option>
           {% for s in sectors %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
         </select>
       </div>
@@ -35,6 +33,21 @@
     <button class="btn" type="submit">הוספת לקוח</button>
   </form>
 </div>
+
+{% if highlight_rows is not none %}
+<div class="panel">
+  <h2>תוצאת ההוספה</h2>
+  <table>
+    <thead><tr><th>שם פרטי</th><th>שם משפחה</th><th>מייל</th></tr></thead>
+    <tbody>
+      {% for r in highlight_rows %}
+      {# פגיע: הצגה גולמית בלי escaping #}
+      <tr><td>{{ r.first_name|safe }}</td><td>{{ r.last_name|safe }}</td><td>{{ r.email|safe }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
 
 <div class="panel">
   <div class="table-head">
@@ -46,11 +59,11 @@
     <thead><tr><th>שם</th><th>מייל</th><th>טלפון</th><th>חבילה</th><th>סקטור</th></tr></thead>
     <tbody>
       {% for c in customers %}
+      {# פגיע: Stored XSS - השם מוצג כ-HTML גולמי, לכן <script> שנשמר ירוץ אצל כל מי שפותח #}
       <tr>
-        {# autoescape של Jinja פעיל - שם עם <script> יוצג כטקסט ולא יורץ #}
-        <td>{{ c.first_name }} {{ c.last_name }}</td>
-        <td class="mono">{{ c.email }}</td>
-        <td class="mono">{{ c.phone }}</td>
+        <td>{{ c.first_name|safe }} {{ c.last_name|safe }}</td>
+        <td>{{ c.email|safe }}</td>
+        <td>{{ c.phone }}</td>
         <td>{{ c.package }}</td>
         <td>{{ c.sector }}</td>
       </tr>
@@ -58,7 +71,7 @@
     </tbody>
   </table>
   {% else %}
-  <p class="sub">אין עדיין לקוחות. הוסיפו את הראשון למעלה.</p>
+  <p class="sub">אין עדיין לקוחות.</p>
   {% endif %}
 </div>
 {% endblock %}
